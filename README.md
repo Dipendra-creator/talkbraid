@@ -6,6 +6,8 @@ Live meeting notes in Chrome. Talkbraid listens to your Google Meet, Zoom or Tea
 
 Speech becomes text on your own computer. The sound is never stored and never sent anywhere.
 
+<img src="docs/how.svg" alt="Three voices flow in as ribbons, become a transcript with names and times, then minutes in Notion">
+
 > **Version 0.1.0, early.** Look over a transcript before you rely on it. See [what is tested](#what-is-tested).
 
 ## What it does

@@ -15,14 +15,16 @@ async function start({ stream, tab, lang, how, me, light }) {
   try {
     run.record.title = run.record.tabTitle;
     // Sound first, so nothing is lost while the models load.
-    run.ctx = new AudioContext(); await run.ctx.audioWorklet.addModule('worklet.js');
+    phase('loading', 'Opening the sound'); run.ctx = new AudioContext(); await run.ctx.audioWorklet.addModule('worklet.js');
+    if (wantTab) phase('loading', 'Opening the sound of the meeting');
     if (wantTab) run.tab = await navigator.mediaDevices.getUserMedia({ audio: { mandatory: { chromeMediaSource: 'tab', chromeMediaSourceId: stream } }, video: false });
+    phase('loading', 'Opening your microphone');
     try { run.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: wantTab, noiseSuppression: true, autoGainControl: true } }); }
     catch (e) { if (!wantTab) throw new Error('The microphone is not available. ' + e.message); run.mic = null; }
     const node = new AudioWorkletNode(run.ctx, 'two', { numberOfInputs: 2, numberOfOutputs: 1, outputChannelCount: [1] }); node.connect(run.ctx.destination);
     if (run.tab) { const s = run.ctx.createMediaStreamSource(run.tab); s.connect(run.ctx.destination); s.connect(node, 0, 1); run.tab.getAudioTracks()[0].onended = () => stop(); } // capturing a tab mutes it, so play it on
     if (run.mic) run.ctx.createMediaStreamSource(run.mic).connect(node, 0, 0);
-    if (run.ctx.state !== 'running') await run.ctx.resume();
+    if (run.ctx.state !== 'running') { phase('loading', 'Starting the sound'); await Promise.race([run.ctx.resume(), new Promise((_, no) => setTimeout(() => no(new Error('Chrome did not start the sound. Check that this computer has a sound output, then press Start again.')), 8000))]); }
     run.record.startedAt = Date.now();
     const ids = wantTab ? (run.mic ? ['me', 'them'] : ['them']) : ['room'], many = wantTab ? 'them' : 'room';
     node.port.onmessage = ({ data: [mic, meet] }) => { if (now !== run || run.closing) return; run.secs += mic.length / 16000; if (run.muted) mic.fill(0); const pcm = wantTab ? (run.mic ? { me: mic, them: meet } : { them: meet }) : { room: mic }; if (run.wait) run.wait.push(pcm); else feed(run, pcm, many); };

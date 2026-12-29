@@ -31,6 +31,7 @@ try {
   await panel.select('#lang', 'en'); await panel.$eval('#told', e => e.click()); await until('Start', () => panel.$eval('#start', e => !e.disabled), 8000).catch(async e => { throw new Error(e.message + ' ' + await panel.evaluate(() => navigator.permissions.query({ name: 'microphone' }).then(p => 'microphone: ' + p.state))); });
   await panel.$eval('#start', e => e.click()); log('Start pressed');
   await until('listening', async () => { const why = await text('#why'); if (why) throw Object.assign(new Error(why), { stop: true }); return panel.$eval('#during', e => !e.hidden); }, 20000).catch(async e => { throw new Error(e.message + ' | ' + await text('#why')); });
+  await until('the sound', async () => { const why = await text('#why'); if (why) return why; return /speech model|Downloading/.test(await text('#note')) || !(await text('#note')); }, 25000).then(why => { if (typeof why === 'string') throw new Error(why); }, async e => { throw new Error(e.message + ' | ' + await text('#note')); });
   await meet.evaluate(() => document.querySelector('#a').play()); log('meeting plays');
   await until('the speech model', async () => !/Getting|Downloading/.test(await text('#note')), 90000); log('speech model ready');
   assert.equal(await meet.evaluate(() => document.querySelector('#a').paused), false);
