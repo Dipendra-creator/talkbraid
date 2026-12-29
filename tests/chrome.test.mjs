@@ -49,5 +49,14 @@ try {
   await notes.setViewport({ width: 420, height: 860 }); await notes.screenshot({ path: path.join(shots, '5-notes-narrow.png') }); assert.ok(await notes.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the notes are wider than a narrow window');
   await notes.setViewport({ width: 1000, height: 900 }); await notes.goto(base + 'app/settings.html'); await wait(500); await notes.screenshot({ path: path.join(shots, '6-settings.png'), fullPage: true });
   assert.deepEqual(errors, []); log('all good');
-} catch (e) { failed = e; log('FAILED', e.message); for (const [i, p] of (await browser.pages()).entries()) await p.screenshot({ path: path.join(shots, `failed-${i}.png`) }).catch(() => {}); }
-await browser.close(); server.close(); if (failed) throw failed;
+} catch (e) {
+  failed = e; log('FAILED', e.message); const soon = (p, ms = 6000) => Promise.race([p, wait(ms).then(() => 'no answer in time')]).catch(x => 'error: ' + x.message);
+  log('targets:', JSON.stringify(browser.targets().map(t => [t.type(), t.url().slice(0, 90)])));
+  const w = await soon((async () => browser.targets().find(t => t.type() === 'service_worker' && t.url().includes('background.js'))?.worker())());
+  if (w?.evaluate) {
+    log('hidden page:', JSON.stringify(await soon(w.evaluate(async () => (await chrome.runtime.getContexts({})).map(c => [c.contextType, c.documentUrl])))));
+    log('its answer:', JSON.stringify(await soon(w.evaluate(async () => chrome.runtime.sendMessage({ to: 'listen', do: 'state' })))).slice(0, 600));
+    log('hearing the tab:', await soon(w.evaluate(async () => { const { tab } = await chrome.storage.session.get('tab'); return (await chrome.tabCapture.getMediaStreamId({ targetTabId: tab.id })) ? 'allowed' : 'empty'; })));
+  } else log('service worker:', w);
+}
+await Promise.race([browser.close(), wait(5000)]); browser.process()?.kill('SIGKILL'); server.close(); if (failed) { console.error(failed); process.exit(1); } process.exit(0);
