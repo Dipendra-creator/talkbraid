@@ -20,7 +20,7 @@ const DO = {
       catch (e) { throw new Error(/invoked|activeTab|permission/i.test(e.message) ? 'Go to the meeting tab, click the Talkbraid icon there once, then press Start again.' : /active stream/i.test(e.message) ? 'Something else is already recording this tab. Stop it, then press Start again.' : 'Chrome did not let Talkbraid hear this tab. ' + e.message); }
       if (/^https:\/\/meet\.google\.com\//.test(tab.url)) chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['app/meet.js'] }).catch(() => { /* names stay "Speaker 1" */ });
     }
-    const r = await chrome.runtime.sendMessage({ to: 'listen', do: 'start', stream, tab, ...rest }); if (r?.error) throw new Error(r.error); return r;
+    const r = await chrome.runtime.sendMessage({ ...rest, tab, stream, to: 'listen', do: 'start' }); if (!r) throw new Error('Talkbraid could not start listening. Close this panel, open it again and press Start.'); if (r.error) throw new Error(r.error); return r;
   },
   async listening({ on }) { badge(on); if (on) return; const { open } = await chrome.storage.session.get('open'); if (!open) return; await chrome.storage.session.remove('open'); chrome.tabs.create({ url: chrome.runtime.getURL(`app/notes.html#${open}`) }); },
   async finished({ id }) { await chrome.storage.session.set({ open: id }); }
