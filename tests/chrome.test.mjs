@@ -15,7 +15,7 @@ const server = http.createServer((q, r) => {
   r.setHeader('content-type', 'text/html'); r.end('<!doctype html><title>Weekly plan</title><h1>A meeting</h1><audio id="a" src="/meeting.wav" controls></audio>');
 }).listen(0); await new Promise(r => server.once('listening', r)); const home = `http://localhost:${server.address().port}/`;
 
-const browser = await puppeteer.launch({ headless: false, enableExtensions: true, ignoreDefaultArgs: ['--mute-audio'], args: ['--no-sandbox', '--window-size=1400,900', '--autoplay-policy=no-user-gesture-required', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-audio-capture=${path.join(here, 'sound/mic.wav')}%noloop`] });
+const browser = await puppeteer.launch({ headless: false, enableExtensions: true, ignoreDefaultArgs: ['--mute-audio'], args: ['--no-sandbox', '--window-size=1400,900', '--autoplay-policy=no-user-gesture-required', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${path.join(here, 'sound/mic.wav')}%noloop`] });
 let failed = null; const errors = [];
 try {
   log(await browser.version());
