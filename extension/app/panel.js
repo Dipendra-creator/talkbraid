@@ -32,7 +32,7 @@ const bottom = () => { if (stick) scrollTo(0, document.body.scrollHeight); else 
 
 // The list is redrawn from the first line that changed, so the reader's place and focus stay.
 function draw(s) {
-  $('#before').hidden = s.on; $('#during').hidden = !s.on; if (!s.on) { shown = []; $('#talk').replaceChildren(); $('#why').textContent = s.note || ''; $('#told').checked = false; look(); return; }
+  $('#before').hidden = s.on; $('#during').hidden = !s.on; if (!s.on) { shown = []; $('#talk').replaceChildren(); if (s.note) $('#why').textContent = s.note; $('#told').checked = false; look(); return; }
   tick(s); $('#rec').querySelector('b').textContent = s.phase === 'saving' ? 'Saving' : 'Listening'; $('#stop').disabled = s.phase === 'saving';
   $('#mute').hidden = !s.mic; $('#mute').setAttribute('aria-pressed', s.muted); $('#mute').textContent = s.muted ? 'My mic is paused' : 'Pause my mic';
   note = s.phase !== 'on' ? s.note : s.voices ? '' : 'The voices cannot be told apart in this meeting. The transcript goes on without names.'; notes(s.lag);

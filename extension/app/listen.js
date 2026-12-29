@@ -31,7 +31,7 @@ async function start({ stream, tab, lang, how, me, light }) {
     chrome.runtime.sendMessage({ to: 'background', do: 'listening', on: true }); phase('loading', 'Getting the speech model ready');
     ready(run, { l, ids, many, me, light }).catch(e => { if (now === run) fail(e.message); });
     return { id: run.record.id };
-  } catch (e) { if (now === run) quit(run); throw e; }
+  } catch (e) { if (now === run) quit(run, e.message); throw e; }
 }
 async function ready(run, { l, ids, many, me, light }) {
   run.hear = new Worker('hear-worker.js', { type: 'module' }); run.voice = new Worker('voice-worker.js', { type: 'module' });
