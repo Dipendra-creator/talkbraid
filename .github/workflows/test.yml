@@ -7,7 +7,11 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -17,12 +21,12 @@ jobs:
       - run: npm test
       - run: npm install --no-save puppeteer@26
       - name: The whole extension in Chrome
-        run: xvfb-run -a -s "-screen 0 1400x900x24" node tests/chrome.test.mjs
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a -s "-screen 0 1400x900x24"' || '' }} node tests/chrome.test.mjs
         env:
           SHOTS: ${{ github.workspace }}/shots
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: pictures
+          name: pictures-${{ runner.os }}
           path: shots
           if-no-files-found: ignore

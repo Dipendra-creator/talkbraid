@@ -20,9 +20,9 @@ Speech becomes text on your own computer. The sound is never stored and never se
 
 ## Install
 
-1. Download the zip from the releases and unpack it.
+1. On this page press **Code**, then **Download ZIP**, and unpack it.
 2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Press **Load unpacked** and choose the `extension` folder.
+3. Press **Load unpacked** and choose the `extension` folder inside. Keep the folder: Chrome runs Talkbraid from there.
 4. Pin Talkbraid to the toolbar.
 
 ## Use
@@ -57,9 +57,10 @@ There is no account, no server of ours and no tracking.
 ## What is tested
 
 - The speech, speaker and transcript parts ran on four real recordings of 16 to 57 seconds with two, two, two and four people, and on all four in a row. The number of voices was right each time.
+- On every push the whole extension runs in a real Chrome on Linux and macOS: a tab plays a made-up meeting of two voices, a made-up microphone answers, and names, times and words are checked (`tests/chrome.test.mjs`).
 - The rest of the core has automatic tests (`npm test`).
 - Minutes and Notion were tested against stand-ins, not the real services.
-- Not yet tested: the whole extension in Chrome (`tests/chrome.test.mjs` does that on every push), long real meetings, Hindi with real voices, Google Meet names on a real call.
+- Not yet tested: long real meetings, Hindi with real voices, Google Meet names on a real call.
 
 ## How it is built
 
