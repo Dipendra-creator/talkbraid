@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Talkbraid</title><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="panel.css"><script type="module" src="panel.js"></script></head><body>
+<header><span class="brand"><img src="../img/icon-48.png" alt="">Talkbraid</span><a href="notes.html" target="_blank">Meetings</a><a href="settings.html" target="_blank">Settings</a></header>
+<main id="before">
+  <h1>Take notes of this meeting</h1>
+  <p id="tab" class="small"></p>
+  <label>Spoken language<select id="lang"></select></label>
+  <label>What to listen to<select id="how"><option value="tab">The meeting tab and my microphone</option><option value="room">Only my microphone (people in one room)</option></select></label>
+  <div id="mic" class="box" hidden><p>Talkbraid needs your microphone to write down what you say.</p><button id="allow">Allow the microphone</button></div>
+  <label class="tick"><input type="checkbox" id="told"><span>I have told everyone that this meeting is being written down. <button id="say" class="plain" type="button">Copy a message for the chat</button></span></label>
+  <button id="start" class="main big" disabled>Start</button>
+  <p id="why" class="small bad" role="alert"></p>
+  <p class="small">The sound is turned into text on this computer and is not kept or sent anywhere.</p>
+</main>
+<section id="during" hidden>
+  <div class="bar"><span class="rec" id="rec"><i></i><b>Listening</b></span><time id="secs">00:00</time><button id="mute">Pause my mic</button><button id="stop" class="stop">Stop</button></div>
+  <p id="note" class="note" role="status" hidden></p>
+  <ol id="talk" class="talk" aria-label="Transcript"></ol>
+  <button id="down" class="main" hidden>Go to the latest words</button>
+</section></body></html>

@@ -1,0 +1,9 @@
+{
+  "name": "talkbraid",
+  "version": "0.1.0",
+  "description": "Live meeting notes in Chrome: transcript with speakers and times, minutes, and a page in your Notion",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test tests/core.test.mjs" }
+}
